@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="iscvPaperBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F6F5F0" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="20" fill="url(#iscvPaperBg)" stroke="#CBD5E1" stroke-width="2" />
+  <!-- Browser / Stage Frame -->
+  <rect x="24" y="25" width="80" height="58" rx="7" fill="#FFFFFF" stroke="#121417" stroke-width="2.6" />
+  <line x1="24" y1="38" x2="104" y2="38" stroke="#CBD5E1" stroke-width="1.6" />
+  <circle cx="32" cy="31.5" r="2.2" fill="#D97706" />
+  <circle cx="39" cy="31.5" r="2.2" fill="#1D4ED8" />
+  <circle cx="46" cy="31.5" r="2.2" fill="#059669" />
+  <!-- Angle Brackets + Play / Inspect Reticle -->
+  <path d="M 41 51 L 32 60 L 41 69" fill="none" stroke="#1D4ED8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 87 51 L 96 60 L 87 69" fill="none" stroke="#1D4ED8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Motion Play Triangle -->
+  <polygon points="57,51 74,60 57,69" fill="#059669" />
+  <!-- Timeline Scrubber Datum Bar -->
+  <line x1="28" y1="90" x2="100" y2="90" stroke="#CBD5E1" stroke-width="2.6" stroke-linecap="round" />
+  <line x1="28" y1="90" x2="66" y2="90" stroke="#121417" stroke-width="2.6" stroke-linecap="round" />
+  <circle cx="66" cy="90" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.4" />
+  <!-- ISCV Brand Mark -->
+  <circle cx="32" cy="103.5" r="3" fill="#D97706" />
+  <text x="41" y="107" fill="#121417" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.2">ISCV</text>
+</svg>

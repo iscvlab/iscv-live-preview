@@ -1,0 +1,46 @@
+{
+  "name": "iscv-live-preview",
+  "version": "1.0.0",
+  "description": "Live HTML, SVG & motion-stage previewer for side pane, inline chat & full-page views with DOM inspector, live CSS effects & file sync.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "author": {
+    "name": "ISCV | Isocurve Research Lab",
+    "url": "https://github.com/iscvlab"
+  },
+  "homepage": "https://github.com/iscvlab/iscv-live-preview#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iscvlab/iscv-live-preview.git"
+  },
+  "files": [
+    "plugin.json",
+    "mcp_config.json",
+    "LICENSE",
+    "README.md",
+    "assets/",
+    "bin/",
+    "skills/",
+    "ui/"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:sync": "node scripts/build.mjs --sync-local",
+    "build:check": "node scripts/build.mjs && git diff --exit-code bin/server.cjs ui/pane.html ui/inline.html",
+    "test:http": "node tests/test_http_security.mjs",
+    "test:stdio": "node tests/test_mcp_stdio.mjs",
+    "test:e2e": "python tests/test_e2e_playwright.py",
+    "lint:py": "flake8 tests/test_e2e_playwright.py",
+    "test": "node tests/test_http_security.mjs && node tests/test_mcp_stdio.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "esbuild": "^0.28.2",
+    "zod": "^4.2.0"
+  }
+}

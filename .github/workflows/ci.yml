@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build single-file bundles
+        run: npm run build
+
+      - name: Verify committed bundle freshness
+        run: git diff --exit-code bin/server.cjs ui/pane.html ui/inline.html
+
+      - name: Run Gate 1 (HTTP Security, Containment, Range & SSE)
+        run: node tests/test_http_security.mjs
+
+      - name: Run Gate 2 (Live Stdio MCP Protocol)
+        run: node tests/test_mcp_stdio.mjs
+
+      - name: Verify runtime bundles stay within MCP App limits
+        run: |
+          node -e "const fs=require('fs'); for (const f of ['bin/server.cjs','ui/pane.html','ui/inline.html']) { const sz=fs.statSync(f).size; console.log(f, sz); if (sz===0 || sz>=10*1024*1024) process.exit(1); }"
+
+      - name: Anti-hardcode user path sweep
+        shell: bash
+        run: |
+          if grep -rnE "([A-Za-z]:[/\\\\][Uu]sers[/\\\\]|/Users/[^/[:space:]]+/|/home/[^/[:space:]]+/)" src scripts tests plugin.json mcp_config.json skills README.md package.json bin ui; then
+            echo "Hardcoded machine user path detected!"
+            exit 1
+          fi
+
+  e2e-playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Node dependencies & verify build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Install Playwright & flake8
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright flake8
+          python -m playwright install --with-deps chromium
+
+      - name: Lint E2E suite (flake8)
+        run: flake8 tests/test_e2e_playwright.py
+
+      - name: Run Gate 3 (Headless Chromium Playwright E2E)
+        run: python tests/test_e2e_playwright.py
+
+      - name: Verify docs screenshots untouched without UPDATE_DOCS_SCREENSHOTS
+        run: git diff --exit-code docs/images

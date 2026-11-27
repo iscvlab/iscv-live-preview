@@ -1,0 +1,18 @@
+{
+  "name": "iscv-live-preview",
+  "displayName": "ISCV Live Preview",
+  "version": "1.0.0",
+  "description": "Live HTML, SVG & motion-stage previewer for side pane, inline chat & full-page views with DOM inspector, live CSS effects & file sync.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Preview index.html live in the side pane with auto-reload and viewport presets",
+    "Inspect an element in my HTML layout and attach its selector and WCAG contrast to our chat",
+    "Open my motion stage HTML with the automatic seekToFrame timeline scrubber"
+  ],
+  "author": {
+    "name": "ISCV | Isocurve Research Lab",
+    "url": "https://github.com/iscvlab"
+  },
+  "homepage": "https://github.com/iscvlab/iscv-live-preview#readme",
+  "repository": "https://github.com/iscvlab/iscv-live-preview"
+}
