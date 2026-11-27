@@ -1936,7 +1936,7 @@ def run_live_visual_editor_suite(
         "<body>\n"
         '<h1 id="edit-hero">Initial Title</h1>\n'
         '<span id="edit-badge">Static Badge</span>\n'
-        '<h2 id="wrap-h2" style="width:280px;font-size:28px;line-height:1.15;margin:20px 0;">EMPIRICAL <mark id="wrap-mark" style="background:#FFB700;padding:0 6px;border:2px solid #121417;-webkit-box-decoration-break:clone;box-decoration-break:clone;">SPATIAL INTELLIGENCE</mark>, 4D</h2>\n'
+        '<h2 id="wrap-h2" style="width:360px;font-size:28px;line-height:1.15;margin:20px 0;">EMPIRICAL <mark id="wrap-mark" style="background:#FFB700;padding:0 6px;border:2px solid #121417;-webkit-box-decoration-break:clone;box-decoration-break:clone;">SPATIAL INTELLIGENCE</mark>, 4D</h2>\n'
         '<p id="inline-lead"><strong>ISCV</strong> engineers <code>fast</code> GIS.</p>\n'
         "<script>\n"
         "window.__bootCount = (window.__bootCount || 0) + 1;\n"
@@ -2104,14 +2104,21 @@ def run_live_visual_editor_suite(
             af.locator("#chkSyncFile").uncheck()
             page.wait_for_timeout(100)
 
-            # Verify <mark> wraps across 2 client rects and clicking EMPIRICAL (left of line 1) selects #wrap-h2, NOT #wrap-mark!
+            # Verify <mark> wraps across 2 client rects and clicking EMPIRICAL (via exact Range rect) selects #wrap-h2, NOT #wrap-mark!
             wrap_info = sf.evaluate(
                 """() => {
                   const h2 = document.getElementById('wrap-h2');
                   const mk = document.getElementById('wrap-mark');
                   const mRects = Array.from(mk.getClientRects()).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }));
                   const hRect = h2.getBoundingClientRect();
-                  return { hRect: { left: hRect.left, top: hRect.top, right: hRect.right, bottom: hRect.bottom }, mRects };
+                  const rng = document.createRange();
+                  rng.selectNodeContents(h2.firstChild);
+                  const eRect = rng.getBoundingClientRect();
+                  return {
+                    hRect: { left: hRect.left, top: hRect.top, right: hRect.right, bottom: hRect.bottom },
+                    empRect: { left: eRect.left, top: eRect.top, right: eRect.right, bottom: eRect.bottom },
+                    mRects,
+                  };
                 }"""
             )
             assert len(wrap_info["mRects"]) >= 2, f"Expected wrapped <mark> >=2 client rects, got {wrap_info}"
@@ -2133,9 +2140,10 @@ def run_live_visual_editor_suite(
                 f"Expected #wrap-mark with >=2 fragments, got {sel_mk}"
             )
 
-            # Click on EMPIRICAL (left of <mark> fragment 0 on line 1) -> MUST select #wrap-h2, NOT #wrap-mark!
-            emp_x = (wrap_info["hRect"]["left"] + m0["left"]) * 0.5
-            emp_y = (m0["top"] + m0["bottom"]) * 0.5
+            # Click directly on EMPIRICAL text node (cross-OS font-safe) -> MUST select #wrap-h2, NOT #wrap-mark!
+            er = wrap_info["empRect"]
+            emp_x = (er["left"] + er["right"]) * 0.5
+            emp_y = (er["top"] + er["bottom"]) * 0.5
             page.mouse.click(stage_box["x"] + emp_x * sc_now, stage_box["y"] + emp_y * sc_now)
             page.wait_for_timeout(150)
             sel_emp = af.evaluate("() => window.__HLP_APP__.getState().selectedEl")

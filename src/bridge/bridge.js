@@ -2756,6 +2756,8 @@
     }
 
     // 6. Any additional inline styles explicitly authored (e.g. via + Style)
+    // Parse raw `style` attribute directly so CSSOM shorthand expansion never dumps
+    // 13 default longhands (background-position-x, border-image-slice, etc.).
     const OFF_VALUES_TO_SKIP = {
       "box-shadow": "none",
       "text-shadow": "none",
@@ -2779,22 +2781,51 @@
       "background-image": "none",
     };
     try {
-      const st = el.style;
-      if (st && st.length) {
-        for (let i = 0; i < st.length && effects.length < 24; i++) {
-          const prop = st[i];
-          if (!prop || seen.has(prop) || CORE_INSPECTOR_PROPS.has(prop)) continue;
-          const val = (st.getPropertyValue(prop) || "").trim();
-          if (!val) continue;
+      const rawStyleAttr = (el.getAttribute && el.getAttribute("style")) || "";
+      if (rawStyleAttr.trim()) {
+        const decls = [];
+        let cur = "";
+        let depth = 0;
+        let quote = "";
+        for (let i = 0; i < rawStyleAttr.length; i++) {
+          const ch = rawStyleAttr[i];
+          if (quote) {
+            cur += ch;
+            if (ch === "\\" && i + 1 < rawStyleAttr.length) {
+              cur += rawStyleAttr[++i];
+            } else if (ch === quote) {
+              quote = "";
+            }
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+            cur += ch;
+          } else if (ch === "(") {
+            depth += 1;
+            cur += ch;
+          } else if (ch === ")" && depth > 0) {
+            depth -= 1;
+            cur += ch;
+          } else if (ch === ";" && depth === 0) {
+            if (cur.trim()) decls.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.trim()) decls.push(cur.trim());
+
+        for (let i = 0; i < decls.length && effects.length < 24; i++) {
+          const colon = decls[i].indexOf(":");
+          if (colon <= 0) continue;
+          const rawProp = decls[i].slice(0, colon).trim();
+          const prop = rawProp.startsWith("--") ? rawProp : rawProp.toLowerCase();
+          const val = decls[i].slice(colon + 1).replace(/\s*!important\s*$/i, "").trim();
+          if (!prop || !val || seen.has(prop) || CORE_INSPECTOR_PROPS.has(prop)) continue;
+          if (prop === "background" && !/(?:gradient|url)\(/i.test(val)) continue;
           if (OFF_VALUES_TO_SKIP[prop] && val.toLowerCase() === OFF_VALUES_TO_SKIP[prop]) {
             continue;
           }
-          if (/^border-(?:top|right|bottom|left)-(?:width|style|color)$/.test(prop)) {
-            if (val === "0px" || val === "none" || val === "initial") continue;
-          }
-          if (/^outline-(?:width|style|color)$/.test(prop) && (val === "0px" || val === "none")) {
-            continue;
-          }
+          if (prop.startsWith("-webkit-") && seen.has(prop.slice(8))) continue;
           pushEffect({
             prop,
             value: val,
