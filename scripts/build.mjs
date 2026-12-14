@@ -63,7 +63,13 @@ function syncToLocalPluginDir() {
   );
   fs.mkdirSync(targetDir, { recursive: true });
 
-  const rootFiles = ["plugin.json", "mcp_config.json", "LICENSE", "README.md"];
+  const rootFiles = [
+    "plugin.json",
+    "mcp_config.json",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt",
+    "README.md",
+  ];
   for (const rel of rootFiles) {
     const src = path.join(ROOT, rel);
     if (fs.existsSync(src)) {

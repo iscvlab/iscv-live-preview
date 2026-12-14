@@ -202,4 +202,4 @@ All HTTP requests enforce `127.0.0.1` loopback peer address, exact `Host: 127.0.
 
 ## 4. License & Credits
 
-Released under the [MIT License](LICENSE). Created and maintained by **ISCV | Isocurve Research Lab** ([`@iscvlab`](https://github.com/iscvlab)) — Napat Tan ([`@napattan`](https://github.com/napattan)).
+Released under the [MIT License](LICENSE). Third-party notices for bundled runtime dependencies (`@modelcontextprotocol/sdk`, `@modelcontextprotocol/ext-apps`, `@modelcontextprotocol/core`, `@modelcontextprotocol/client`, `zod`, and transitive packages) are documented in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt). Created and maintained by **ISCV | Isocurve Research Lab** ([`@iscvlab`](https://github.com/iscvlab)) — Napat Tan ([`@napattan`](https://github.com/napattan)).
